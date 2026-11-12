@@ -31,8 +31,8 @@
 class BracketCreator < Formula
   desc "Generate kendo tournament brackets as Excel spreadsheets (CLI + web app)"
   homepage "https://github.com/gitrgoliveira/bracket-creator"
-  url "https://github.com/gitrgoliveira/bracket-creator/archive/refs/tags/v2.0.0.tar.gz"
-  sha256 "0de0b850d0751a66e88ced8d9d8bd3d6ab90c492564add336eee6ba1946c088d"
+  url "https://github.com/gitrgoliveira/bracket-creator/archive/refs/tags/v2.4.2.tar.gz"
+  sha256 "47dd486838d25aa894a801a171c089f6b6f3568405e5e965025dd89dee0ecb61"
   license "MPL-2.0"
   head "https://github.com/gitrgoliveira/bracket-creator.git", branch: "main"
 
@@ -42,18 +42,18 @@ class BracketCreator < Formula
   # Preact runtime, mirrored from the `vendor-frontend` Make target. These are
   # embedded into the binary via //go:embed and served at runtime.
   resource "preact" do
-    url "https://unpkg.com/preact@10.13.1/dist/preact.min.js"
-    sha256 "bcc2b74afdd3635bd840ea2f2e8f7eabbf80d365f491474b1a60f8f226c97b1b"
+    url "https://unpkg.com/preact@10.29.8/dist/preact.min.js"
+    sha256 "25aa00978fef96e4fd0020cc723a41c3b1a1e81c9c087eff26a77e07a4867e8e"
   end
 
   resource "preact-hooks" do
-    url "https://unpkg.com/preact@10.13.1/hooks/dist/hooks.umd.js"
-    sha256 "e839b8e6becb972d516f0d22fc40724a2152871b621208345bac26ae81a056e4"
+    url "https://unpkg.com/preact@10.29.8/hooks/dist/hooks.umd.js"
+    sha256 "5c29238e5dc99df306d7f7fff038591a397cfcfabb59f81fbdef43d670aa0566"
   end
 
   resource "preact-compat" do
-    url "https://unpkg.com/preact@10.13.1/compat/dist/compat.umd.js"
-    sha256 "27e1504e28a5d08f5e0384e9208f1bf0696e3dfb88c61848bdfc91158cda5716"
+    url "https://unpkg.com/preact@10.29.8/compat/dist/compat.umd.js"
+    sha256 "a4a23b4cbe4d8062a9c1ccddc09386357bce3168a12f917fbef1a4543b88d4fa"
   end
 
   resource "preact-router" do

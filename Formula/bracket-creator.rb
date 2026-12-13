@@ -11,9 +11,8 @@
 #     Make target, and gitignored) is declared as `resource` blocks. Homebrew
 #     downloads resources BEFORE entering the sandbox, so no network is needed
 #     in the install phase to fetch them.
-#   * The front end is built by the project's own `make frontend/build` target,
-#     with the native `esbuild` formula in place of its default `npx esbuild`,
-#     avoiding Node/npm entirely.
+#   * The JSX bundle (normally produced by `npx esbuild`) is built with the
+#     native `esbuild` formula, avoiding Node/npm entirely.
 #   * Version/commit/build-date (normally derived from `git` by
 #     get_build_info.sh) are written directly, since a release tarball has no
 #     .git directory.
@@ -72,13 +71,23 @@ class BracketCreator < Formula
     resource("preact-compat").stage { vendor.install "compat.umd.js" }
     resource("preact-router").stage { vendor.install "preact-router.umd.js" }
 
-    # 2. Build web-mobile/dist/ (embedded by go:embed) with the project's own
-    #    target. It finds the Preact files staged above, checks them against its
-    #    own hashes and downloads nothing.
-    system "make", "frontend/build", "ESBUILD=#{Formula["esbuild"].opt_bin}/esbuild"
+    # 2. Compile the JSX bundle with the native esbuild binary (mirrors the
+    #    esbuild-jsx Make target: same loader/factory/fragment flags).
+    dist = buildpath/"web-mobile/dist"
+    dist.mkpath
+    # esbuild is a build dependency, so its binary is on PATH during install.
+    system "esbuild", *Dir["web-mobile/js/*.jsx"],
+           "--outdir=web-mobile/dist",
+           "--loader:.jsx=jsx",
+           "--jsx-factory=React.createElement",
+           "--jsx-fragment=React.Fragment"
+
+    # esbuild only transforms *.jsx. Hand-authored/generated plain-.js modules
+    # (e.g. glossary_data.js) are imported at runtime by the compiled bundles
+    # via sibling paths that resolve to /dist/, so they must sit in dist/ too.
+    Dir["web-mobile/js/*.js"].each { |js| cp js, dist }
 
     # 3. Stamp version info directly (get_build_info.sh needs git, absent here).
-    #    This stays after step 2, whose `go generate` writes these same files.
     #    Mirror its own fallback convention: "unknown" when there is no real
     #    commit to report, rather than a synthetic string that looks like one.
     vdir = buildpath/"internal/cmd/version"
@@ -117,9 +126,10 @@ class BracketCreator < Formula
     system bin/"bracket-creator", "--help"
 
     # Regression guard for this formula's whole reason to exist: the embedded
-    # web assets (the two app bundles, the Preact runtime, the stylesheet and
-    # the webfonts) must actually be present in the binary. None of that is
-    # visible to a --help check, so boot the server and assert each one resolves.
+    # web assets (Preact runtime, compiled JSX bundle, generated glossary data,
+    # webfonts) must actually be present in the binary. Each was missing at some
+    # point during development and none of that is visible to a --help check, so
+    # boot the server and assert every asset tree resolves.
     port = free_port
     data = testpath/"tournament-data"
     data.mkpath
@@ -129,11 +139,10 @@ class BracketCreator < Formula
     end
     begin
       %w[
-        /dist/bundle_viewer.js
-        /dist/bundle_operator.js
-        /dist/vendor.js
-        /dist/app.css
-        /dist/fonts/anton/anton-latin.woff2
+        /dist/app.js
+        /dist/glossary_data.js
+        /vendor/preact.min.js
+        /vendor/fonts/anton/anton-latin.woff2
       ].each do |path|
         system "curl", "--fail", "--silent", "--show-error",
                "--retry-connrefused", "--retry", "20", "--retry-delay", "1",

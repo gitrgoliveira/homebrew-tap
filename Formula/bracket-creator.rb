@@ -32,8 +32,8 @@
 class BracketCreator < Formula
   desc "Generate kendo tournament brackets as Excel spreadsheets (CLI + web app)"
   homepage "https://github.com/gitrgoliveira/bracket-creator"
-  url "https://github.com/gitrgoliveira/bracket-creator/archive/refs/tags/v2.8.0.tar.gz"
-  sha256 "9cf15c87dac07a23465ca56e41efa3728884f13e11e75c6fc1197ec3c2151435"
+  url "https://github.com/gitrgoliveira/bracket-creator/archive/refs/tags/v2.8.1.tar.gz"
+  sha256 "7b962ab7e3258266d3031667d1eaec53fcf73aa9088540730f78956704d7280a"
   license "MPL-2.0"
   head "https://github.com/gitrgoliveira/bracket-creator.git", branch: "main"
 

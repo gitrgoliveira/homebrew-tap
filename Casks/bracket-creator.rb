@@ -19,8 +19,8 @@
 # There is no binary stanza: the bracket-creator command belongs to the
 # formula (Formula/bracket-creator.rb), which builds from source with no icon.
 cask "bracket-creator" do
-  version "2.8.0"
-  sha256 "5b0cafc79878cee95435a20ea8dbf4c64f089fcdd1b857ae61c3f9dc1c3038dc"
+  version "2.8.1"
+  sha256 "a2c1ea9b3543e5171655ee3b37010fd9278614d5b310c11b17736e75513cdd66"
 
   url "https://github.com/gitrgoliveira/bracket-creator/releases/download/v#{version}/bracket-creator_v#{version}_darwin_universal.dmg"
   name "Bracket Creator"
